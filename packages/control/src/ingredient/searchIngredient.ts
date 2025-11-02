@@ -30,7 +30,7 @@ export type IngredientSearchResults = z.infer<
 
 /**
  * Searches for ingredients based on the provided filters, pagination settings, and sorting parameters.
- *
+ * Only returns ingredients that are marked as active.
  * @param {EntityManager} manager - The database entity manager used to build and execute the query.
  * @param {IngredientFilter} filters - An object containing search filters such as query text and locale.
  * @param {number} pageSize - The maximum number of ingredients to retrieve in one page.
@@ -79,7 +79,7 @@ export async function searchIngredient(
         last_value: parsedToken.last_value,
       })
       .andWhere(`id > :last_id`, {
-        id: parsedToken.last_id,
+        last_id: parsedToken.last_id,
       });
   }
   query = query.limit(pageSize + 1);
@@ -104,7 +104,9 @@ export async function searchIngredient(
   }
 
   return {
-    ingredients: results.entities.map((ingredient) => ingredient.serialize()),
+    ingredients: results.entities
+      .slice(0, pageSize)
+      .map((ingredient) => ingredient.serialize()),
     next_page_token:
       nextPageToken != null ? serializeNextPageToken(nextPageToken) : null,
   };
