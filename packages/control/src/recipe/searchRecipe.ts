@@ -2,6 +2,7 @@ import { EntityManager } from 'typeorm';
 import { Recipe, recipeSchemaWithTagsAndIngredients } from '@emagrecer/storage';
 import { z } from 'zod';
 import { InvalidPageTokenError } from '../errors';
+import { deserializeNextPageToken, serializeNextPageToken } from '../utils';
 
 export enum RecipeSort {
   PROTEIN = 'protein',
@@ -40,25 +41,15 @@ const nextPageTokenSchema = z
 
 type NextPageToken = z.infer<typeof nextPageTokenSchema>;
 
-function serializeNextPageToken(token: NextPageToken): string {
-  const json = JSON.stringify(token);
-  const buffer = Buffer.from(json, 'utf-8');
-  return buffer.toString('base64url');
-}
-
-function deserializeNextPageToken(token: string): NextPageToken {
-  const buffer = Buffer.from(token, 'base64url');
-  const json = buffer.toString('utf-8');
-  const parsed = JSON.parse(json);
-  const validated = nextPageTokenSchema.safeParse(parsed);
-  if (!validated.success) {
-    throw new InvalidPageTokenError(
-      JSON.stringify(z.treeifyError(validated.error)),
-    );
-  }
-  return validated.data;
-}
-
+/**
+ * Searches for recipes based on the provided filters, sorting options, and pagination token.
+ *
+ * @param {EntityManager} manager - The entity manager used for database transactions.
+ * @param {RecipeFilters} filters - The filters applied to the recipe search, such as tags, query, sort criteria, and locale.
+ * @param {number} pageSize - The maximum number of recipes to be returned in the current page.
+ * @param {string|null|undefined} [next_page_token] - The pagination token for fetching the next page of results, if any.
+ * @return {Promise<RecipeSearchResults>} A promise resolving to the search results, including the list of recipes and an optional next page token.
+ */
 export async function searchRecipe(
   manager: EntityManager,
   filters: RecipeFilters,
@@ -78,7 +69,7 @@ export async function searchRecipe(
   }
   const parsedToken =
     next_page_token != null
-      ? deserializeNextPageToken(next_page_token)
+      ? deserializeNextPageToken(next_page_token, nextPageTokenSchema)
       : undefined;
   if (parsedToken != null && parsedToken.sort != filters.sort) {
     throw new InvalidPageTokenError('Invalid sort');
@@ -86,7 +77,9 @@ export async function searchRecipe(
   let lastValueColumn: string;
   const languageConfig = filters.locale === 'en' ? 'english' : 'portuguese';
   const textSearchColumn =
-    filters.locale === 'en' ? 'text_searchable_en' : 'text_searchable_pt';
+    filters.locale === 'en'
+      ? 'recipe.text_searchable_en'
+      : 'recipe.text_searchable_pt';
   switch (filters.sort) {
     case RecipeSort.PROTEIN:
       lastValueColumn = 'protein_g_per_serving';

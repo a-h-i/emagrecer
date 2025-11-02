@@ -1,9 +1,8 @@
-import { MigrationInterface, QueryRunner } from "typeorm";
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class CreateProfileRoles1761916260824 implements MigrationInterface {
-
-    public async up(queryRunner: QueryRunner): Promise<void> {
-      await queryRunner.query(`
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
         create table profile_role
         (
           user_id    uuid primary key references user_profile (user_id) on delete cascade on update cascade,
@@ -18,12 +17,11 @@ export class CreateProfileRoles1761916260824 implements MigrationInterface {
           for each row
         execute procedure set_updated_at();
       `);
-    }
+  }
 
-    public async down(queryRunner: QueryRunner): Promise<void> {
-      await queryRunner.query(`
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(`
         drop table profile_role cascade;
       `);
-    }
-
+  }
 }

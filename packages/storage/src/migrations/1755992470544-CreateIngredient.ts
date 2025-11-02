@@ -14,6 +14,8 @@ export class CreateIngredient1755992470544 implements MigrationInterface {
           density_g_per_ml   numeric(10, 6),
           nutrition_per_100g jsonb       not null,
           is_active          boolean     not null default true,
+          text_searchable_en    tsvector generated always as (to_tsvector('english', name_en)) stored,
+          text_searchable_pt    tsvector generated always as (to_tsvector('portuguese', name_pt)) stored,
           created_at         timestamptz NOT NULL DEFAULT now(),
           updated_at         timestamptz NOT NULL DEFAULT now()
         );

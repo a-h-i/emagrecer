@@ -1,7 +1,3 @@
-
-
-
-
 export default function Page() {
-  return <div>Ingredients</div>
+  return <div>Ingredients</div>;
 }

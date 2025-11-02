@@ -54,6 +54,18 @@ export class Ingredient {
   })
   is_active!: boolean;
 
+  @Column({
+    type: 'tsvector',
+    generatedType: 'STORED',
+  })
+  text_searchable_en!: string;
+
+  @Column({
+    type: 'tsvector',
+    generatedType: 'STORED',
+  })
+  text_searchable_pt!: string;
+
   @Column({ type: 'timestamp', default: () => 'now()' })
   created_at!: Date;
 

@@ -9,6 +9,8 @@ import { cloneDeep } from 'lodash';
 import Markdown from 'react-markdown';
 import deleteRecipeAction from '@/lib/actions/recipe/delete.action';
 import { useRouter } from 'next/navigation';
+import { useGetRecipeTagsQuery } from '@/lib/redux/api/api-slice';
+import Chip from '@/ui/components/common/Chip';
 
 interface RecipeProps {
   recipe: RecipeSchemaTypeWithTagsAndIngredients;
@@ -27,7 +29,8 @@ function TabContent(props: TabContentProps) {
   const panelId = `${props.locale}Tab`;
   const markdownId = `${props.locale}Markdown`;
   const titleKey = props.locale === 'en' ? 'title_en' : 'title_pt';
-  const markdownKey = props.locale === 'en' ? 'instructions_md_en' : 'instructions_md_pt';
+  const markdownKey =
+    props.locale === 'en' ? 'instructions_md_en' : 'instructions_md_pt';
   return (
     <TabPanel id={panelId}>
       <label className='text-xs text-neutral-500'>
@@ -49,23 +52,21 @@ function TabContent(props: TabContentProps) {
         <div>
           <h2 className='text-lg font-medium'>{t('edit_markdown_label')}</h2>
           <textarea
-          id={markdownId}
-          value={props.recipe[markdownKey] ?? ''}
-          onChange={(e) => {
-            props.setRecipe((recipe) => ({
-              ...recipe,
-              [markdownKey]: e.target.value,
-            }));
-          }}
-          className='mt-1 w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm'
-          rows={10}
+            id={markdownId}
+            value={props.recipe[markdownKey] ?? ''}
+            onChange={(e) => {
+              props.setRecipe((recipe) => ({
+                ...recipe,
+                [markdownKey]: e.target.value,
+              }));
+            }}
+            className='mt-1 w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm'
+            rows={10}
           />
         </div>
         <div>
           <h2 className='text-lg font-medium'>{t('preview_markdown_label')}</h2>
-          <Markdown>
-            {props.recipe[markdownKey] ?? ''}
-          </Markdown>
+          <Markdown>{props.recipe[markdownKey] ?? ''}</Markdown>
         </div>
       </div>
     </TabPanel>
@@ -76,6 +77,7 @@ export default function RecipeEditor(props: RecipeProps) {
   const [recipe, setRecipe] = useState<RecipeSchemaTypeWithTagsAndIngredients>(
     cloneDeep(props.recipe),
   );
+  const { data: tags, isLoading: areTagsLoading } = useGetRecipeTagsQuery();
   const t = useTranslations('Admin.recipes');
   const router = useRouter();
   const locale = useLocale();
@@ -83,9 +85,9 @@ export default function RecipeEditor(props: RecipeProps) {
   const removeRecipe = () => {
     deleteRecipeAction(recipe.id).then(() => {
       router.push(`/${locale}/admin/recipes`);
-    })
-  }
-  const saveRecipe = () => {}
+    });
+  };
+  const saveRecipe = () => {};
   return (
     <div className='space-y-6'>
       <div className='flex items-center justify-between'>
@@ -99,7 +101,50 @@ export default function RecipeEditor(props: RecipeProps) {
           </Button>
         </div>
       </div>
-
+      {areTagsLoading && (
+        <div className='mt-3 h-12 w-full animate-pulse rounded bg-neutral-200 p-1' />
+      )}
+      {tags && (
+        <div className='mt-3 flex flex-col gap-2 p-1'>
+          <label className='text-sm font-medium text-neutral-900'>
+            {t('panel.filters')}
+          </label>
+          <div className='flex flex-wrap items-center gap-2'>
+            {tags.map((tag) => {
+              const localizedTag = locale == 'en' ? tag.slug_en : tag.slug_pt;
+              return (
+                <Chip
+                  key={tag.slug}
+                  label={localizedTag}
+                  togglable={true}
+                  active={recipe.tags.some((t) => t.slug === tag.slug)}
+                  onClick={() => {
+                    if (recipe.tags.some((t) => t.slug === tag.slug)) {
+                      const newTags = recipe.tags.filter(
+                        (t) => t.slug !== tag.slug,
+                      );
+                      setRecipe((prev) => {
+                        return {
+                          ...prev,
+                          tags: newTags,
+                        };
+                      });
+                    } else {
+                      const newTags = [...recipe.tags, tag];
+                      setRecipe((prev) => {
+                        return {
+                          ...prev,
+                          tags: newTags,
+                        };
+                      });
+                    }
+                  }}
+                />
+              );
+            })}
+          </div>
+        </div>
+      )}
       <Tabs className='rounded-2xl border p-4'>
         <TabList>
           <Tab aria-label={t('english_tab_label')} id='enTab'>
