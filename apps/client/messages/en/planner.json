@@ -62,7 +62,8 @@
         "preparation_time": "Preparation Time"
       },
       "sort_label": "Order results by",
-      "no_recipe_search_matches": "No recipes found matching your search."
+      "no_recipe_search_matches": "No recipes found matching your search.",
+      "no_ingredients": "No ingredients found."
     },
     "actions": {
       "clearDay": "Clear day",

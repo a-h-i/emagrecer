@@ -2,6 +2,9 @@
   "Errors": {
     "recipe": {
       "list_loading_error": "Error loading recipes"
+    },
+    "ingredient": {
+      "list_loading_error": "Error loading ingredients"
     }
   }
 }

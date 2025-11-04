@@ -4,14 +4,16 @@ import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { getDS } from '@/lib/getDS';
 
-export const recipeSearchQuerySchema = z.object({
-  query: z.string(),
-  tags: z.array(z.string()).optional().nullish(),
-  sort: z.enum(RecipeSort),
-  sort_direction: z.enum(['ASC', 'DESC']),
-  locale: z.enum(['en', 'pt']),
-  next_page_token: z.string().optional().nullish(),
-});
+export const recipeSearchQuerySchema = z
+  .object({
+    query: z.string(),
+    tags: z.array(z.string()).optional().nullish(),
+    sort: z.enum(RecipeSort),
+    sort_direction: z.enum(['ASC', 'DESC']),
+    locale: z.enum(['en', 'pt']),
+    next_page_token: z.string().optional().nullish(),
+  })
+  .strict();
 
 /**
  * Recipe search endpoint

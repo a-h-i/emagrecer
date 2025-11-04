@@ -10,6 +10,7 @@ const NAMESPACES = [
   'planner',
   'admin',
   'errors',
+  'nutrition',
 ] as const;
 
 async function loadNamespace(locale: string, ns: string) {

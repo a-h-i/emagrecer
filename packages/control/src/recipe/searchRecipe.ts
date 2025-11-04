@@ -24,7 +24,7 @@ export type RecipeFilters = {
 export const recipeSearchResultsSchema = z
   .object({
     recipes: z.array(recipeSchemaWithTagsAndIngredients),
-    next_page_token: z.string().optional(),
+    next_page_token: z.string().optional().nullish(),
   })
   .strict();
 

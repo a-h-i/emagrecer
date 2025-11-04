@@ -5,7 +5,7 @@ import { InvalidPageTokenError } from '../errors';
 import { deserializeNextPageToken, serializeNextPageToken } from '../utils';
 
 export type IngredientFilter = {
-  query?: string;
+  query?: string | null;
   locale: 'en' | 'pt';
 };
 
