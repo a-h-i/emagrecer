@@ -108,6 +108,14 @@ export const apiSlice = createApi({
         return `/ingredient?${params.toString()}`;
       },
     }),
+    createRecipeTag: builder.mutation<void, RecipeTagSchemaType>({
+      query: (data) => ({
+        url: '/recipe/tags',
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: ['RecipeTags'],
+    }),
   }),
 });
 
