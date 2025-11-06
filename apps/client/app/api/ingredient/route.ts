@@ -52,3 +52,9 @@ export async function GET(req: NextRequest) {
   );
   return NextResponse.json(searchResult);
 }
+
+
+export async function POST() {
+  throw new Error('Not implemented');
+  //TODO: Implement
+}

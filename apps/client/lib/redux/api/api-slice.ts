@@ -1,8 +1,13 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { recipeTagSchema, RecipeTagSchemaType } from '@emagrecer/storage';
+import {
+  IngredientSchemaType,
+  recipeTagSchema,
+  RecipeTagSchemaType,
+} from '@emagrecer/storage';
 import {
   IngredientFilter,
   IngredientSearchResults,
+  ingredientSearchResultsSchema,
   RecipeFilters,
   RecipeSearchResults,
   recipeSearchResultsSchema,
@@ -12,7 +17,7 @@ import { z } from 'zod';
 export const apiSlice = createApi({
   reducerPath: 'api',
   baseQuery: fetchBaseQuery({ baseUrl: '/api' }),
-  tagTypes: ['Recipe', 'RecipeTags', 'Ingredients'],
+  tagTypes: ['Recipe', 'RecipeTags', 'Ingredient'],
   endpoints: (builder) => ({
     getInfiniteRecipes: builder.infiniteQuery<
       RecipeSearchResults,
@@ -107,6 +112,26 @@ export const apiSlice = createApi({
         }
         return `/ingredient?${params.toString()}`;
       },
+      rawResponseSchema: ingredientSearchResultsSchema,
+      providesTags: (data) => {
+        if (data == null) {
+          return [];
+        }
+        return data.pages.flatMap((page) =>
+          page.ingredients.map((ingredient) => ({
+            type: 'Ingredient',
+            id: ingredient.id,
+          })),
+        );
+      },
+    }),
+    createIngredient: builder.mutation<void, IngredientSchemaType>({
+      query: (data) => ({
+        url: '/ingredient',
+        method: 'POST',
+        body: data,
+      }),
+      invalidatesTags: ['Ingredient'],
     }),
     createRecipeTag: builder.mutation<void, RecipeTagSchemaType>({
       query: (data) => ({
