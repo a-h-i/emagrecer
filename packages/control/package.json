@@ -20,7 +20,7 @@
     "dotenv": "^16.4.7",
     "reflect-metadata": "catalog:",
     "typeorm": "catalog:",
-    "uuid": "^13.0.0",
+    "uuid": "^14.0.0",
     "zod": "catalog:"
   },
   "peerDependencies": {
@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "catalog:",
-    "@faker-js/faker": "^10.0.0",
+    "@faker-js/faker": "^10.5.0",
     "@types/node": "catalog:",
     "@typescript-eslint/eslint-plugin": "^8.44.0",
     "eslint": "catalog:",
